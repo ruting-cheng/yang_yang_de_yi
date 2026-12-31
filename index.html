@@ -276,9 +276,10 @@ kbd { border: 1px solid #d9cbb5; background: #faf4e9; border-radius: 5px; paddin
   .header-copy { font-size: 10px; letter-spacing: 0; }
   .greeting-text { display: none; }
   .greeting .fu { margin-right: 5px; width: 30px; height: 33px; font-size: 21px; }
-  .settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "rounds target" "start reset" "sound sound"; gap: 10px; padding: 11px; border-radius: 15px; }
+  .settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "rounds target" "speed speed" "start reset" "sound sound"; gap: 10px; padding: 11px; border-radius: 15px; }
   .settings label[for="rounds"] { grid-area: rounds; }
   .settings label[for="target"] { grid-area: target; }
+  .settings label[for="speed"] { grid-area: speed; }
   .field { font-size: 10px; }
   .field input, .field select { width: 100%; padding: 7px 9px; min-height: 38px; font-size: 16px; }
   #start { min-width: 0; width: 100%; margin-left: 0; grid-area: start; }
@@ -355,6 +356,7 @@ kbd { border: 1px solid #d9cbb5; background: #faf4e9; border-radius: 5px; paddin
     <div class="settings-title"><strong>準備開玩</strong><small>今天，挑戰幾隻羊？</small></div>
     <label class="field" for="rounds">挑戰回合<select id="rounds"><option value="3" selected>3 回合</option><option value="5">5 回合</option><option value="10">10 回合</option></select></label>
     <label class="field" for="target">指定目標羊數<input id="target" type="number" inputmode="numeric" min="5" max="100" step="1" value="15" aria-describedby="targetHelp"></label>
+    <label class="field" for="speed">羊群速度<select id="speed"><option value="slow">慢</option><option value="medium">中</option><option value="fast" selected>快</option></select></label>
     <button class="btn" id="start" type="button">▶ 開始第 1 回合</button>
     <button class="btn secondary" id="reset" type="button">↻ 重新設定</button>
     <label class="sound-toggle"><input type="checkbox" id="sound" checked> <span id="soundText">🔊 音效開啟</span></label>
@@ -426,7 +428,13 @@ let stageW = stage.clientWidth;
 new ResizeObserver(() => { stageW = stage.clientWidth; }).observe(stage);   // 不再每幀讀取版面尺寸
 const start = $('start');
 const reset = $('reset');
-const ANIMAL_DURATION = 520;
+// duration：通過舞台的毫秒數；gap：出場間隔倍率；hoof：蹄聲間隔倍率
+const SPEEDS = {
+  slow:   { duration: 900, gap: 1.7,  hoof: 1.5 },
+  medium: { duration: 700, gap: 1.35, hoof: 1.2 },
+  fast:   { duration: 520, gap: 1,    hoof: 1 }
+};
+let speedCfg = SPEEDS.fast;
 let running = false;
 let animals = [];
 let animalBag = [];
@@ -550,7 +558,7 @@ function runningSounds(now) {
   if (!$('sound').checked) { nextHoofAt = now; return; }
   if (now >= nextHoofAt) {
     hoofbeat();
-    nextHoofAt = now + 145 + Math.random() * 60;
+    nextHoofAt = now + (145 + Math.random() * 60) * speedCfg.hoof;
   }
 }
 
@@ -592,7 +600,7 @@ function spawn(now) {
   el.className = 'animal ' + type + (type === 'sheep' ? (hue < .13 ? ' gold' : hue < .27 ? ' pink' : '') : '');
   el.style.bottom = [12, 48, 85, 25, 64][spawned % 5] + 'px';   // 高度只在出場時設定一次
   stage.append(el);
-  animals.push({ el, type, born: now, duration: ANIMAL_DURATION, crossed: false });
+  animals.push({ el, type, born: now, duration: speedCfg.duration, crossed: false });
   spawned++;
   if (type === 'sheep' && now - lastSheepSound >= 420) {
     playSound('sheep');
@@ -602,7 +610,7 @@ function spawn(now) {
 
 function spawnDelay() {
   const r = Math.random();
-  return r < .28 ? 45 + Math.random() * 40 : r < .78 ? 85 + Math.random() * 50 : 135 + Math.random() * 75;
+  return speedCfg.gap * (r < .28 ? 45 + Math.random() * 40 : r < .78 ? 85 + Math.random() * 50 : 135 + Math.random() * 75);
 }
 
 function updatePositions(now) {
@@ -658,10 +666,11 @@ function startGame() {
     if (![3, 5, 10].includes(rounds)) return;
     totalRounds = rounds;
     target = n;
+    speedCfg = SPEEDS[$('speed').value] || SPEEDS.fast;   // 整場固定同一種速度
     records = [];
     renderHistory();
     tournamentStarted = true;
-    for (const id of ['rounds', 'target']) $(id).disabled = true;
+    for (const id of ['rounds', 'target', 'speed']) $(id).disabled = true;
   }
   clearAnimals();
   document.querySelectorAll('.confetti').forEach(el => el.remove());
@@ -837,7 +846,7 @@ function resetGame() {
   target = Number($('target').value) || 15;
   tournamentStarted = false;
   sessionFinished = false;
-  for (const id of ['rounds', 'target', 'name']) $(id).disabled = false;
+  for (const id of ['rounds', 'target', 'speed', 'name']) $(id).disabled = false;
   $('countbtn').disabled = true;
   start.disabled = false;
   start.textContent = '▶ 開始第 1 回合';
@@ -908,6 +917,8 @@ function syncSoundUI() {
 $('name').addEventListener('change', () => store.set('yy-name', $('name').value.trim()));
 $('name').value = store.get('yy-name', '') || $('name').value;
 $('sound').checked = store.get('yy-sound', '1') === '1';
+$('speed').value = store.get('yy-speed', 'fast');
+$('speed').addEventListener('change', () => store.set('yy-speed', $('speed').value));
 syncSoundUI();
 updateRound();
 syncAppState();
