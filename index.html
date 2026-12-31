@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf5e9">
+<title>羊羊得意・新春數羊派對</title>
+<style>
+:root {
+  --red: #ce4038; --red-dark: #9f302d; --ink: #503c32; --muted: #826e5e;
+  --gold: #efbd61; --paper: #fffcf5; --cream: #fbf5e9; --line: #ecdfc9;
+  --green: #426754; --radius: 24px;
+  font-family: "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color: var(--ink); background: var(--cream); font-synthesis: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-width: 300px; min-height: 100%; }
+body {
+  background: radial-gradient(circle at 8% 6%, #f2c77524 0, transparent 29%),
+    radial-gradient(circle at 94% 92%, #e8776320 0, transparent 28%),
+    radial-gradient(#d4b58135 .8px, transparent .8px), var(--cream);
+  background-size: auto, auto, 18px 18px, auto;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button, select, input { -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; }
+input, select { min-width: 0; }
+button:focus-visible, input:focus-visible, select:focus-visible, .scoreboard:focus-visible {
+  outline: 3px solid #426754; outline-offset: 4px;
+}
+.app { width: 100%; max-width: none; min-height: 100dvh; padding: 18px 24px 10px; display: grid; gap: 14px; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.brand-mark { width: 60px; height: 60px; display: grid; place-items: center; flex: none; background: #ffe3a3; border: 1px solid #e4b760; border-radius: 19px; transform: rotate(-6deg); box-shadow: 3px 4px 0 #e7d4ad; }
+.brand-mark svg { width: 51px; height: 51px; transform: rotate(6deg); }
+.eyebrow { color: var(--red-dark); font-size: 11px; font-weight: 800; letter-spacing: .24em; margin: 0 0 3px; }
+h1 { margin: 0; color: var(--red); font-size: 37px; font-weight: 900; letter-spacing: .06em; line-height: 1.14; }
+.header-copy { margin: 5px 0 0; color: var(--muted); font-size: 12px; letter-spacing: .06em; }
+.greeting { display: flex; align-items: center; gap: 13px; color: var(--red-dark); }
+.greeting-text { text-align: right; }
+.greeting strong { display: block; font-size: 15px; letter-spacing: .13em; }
+.greeting small { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; letter-spacing: .08em; }
+.fu { display: grid; place-items: center; width: 38px; height: 38px; margin: 0 8px; transform: rotate(10deg); border-radius: 8px; background: var(--red); border: 3px double #f6c875; color: #ffedbd; font-size: 25px; font-family: "Noto Serif CJK TC", serif; font-weight: 700; }
+.settings { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 12px 16px; display: flex; align-items: center; gap: 15px; box-shadow: 0 3px 0 #e7d9c338; }
+.settings-title { display: grid; gap: 3px; border-right: 1px solid var(--line); padding-right: 18px; flex: none; }
+.settings-title strong { font-size: 14px; }
+.settings-title small { font-size: 11px; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.field select, .field input { width: 124px; background: #fff; border: 1px solid #d9c5aa; border-radius: 10px; padding: 8px 11px; color: var(--ink); min-height: 39px; font-size: 15px; font-weight: 800; }
+.field input:disabled, .field select:disabled { color: #756351; background: #f6f0e5; opacity: 1; }
+.btn { min-height: 44px; border: 0; border-radius: 12px; background: var(--red); color: #fffaf1; padding: 11px 20px; font-weight: 800; line-height: 1.3; box-shadow: 0 3px 0 var(--red-dark); transition: background .16s, transform .12s; }
+.btn:hover:not(:disabled) { background: #b73430; }
+.btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--red-dark); }
+.btn:disabled { opacity: .46; }
+.btn.secondary { color: #785c3d; background: #f6ead5; box-shadow: 0 3px 0 #dfc9a6; }
+.btn.secondary:hover { background: #efdfc0; }
+#start { margin-left: auto; min-width: 171px; }
+.sound-toggle { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; font-weight: 700; cursor: pointer; padding: 8px 0; }
+.sound-toggle input { width: 17px; height: 17px; accent-color: var(--red); margin: 0; }
+.panel { display: grid; grid-template-columns: minmax(0, 1fr) 306px; gap: 16px; min-height: 0; }
+.play-zone { min-width: 0; min-height: 0; display: grid; grid-template-rows: 64px minmax(230px, 1fr) 36px 108px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: 0 6px 0 #eadcc633; }
+.scorestrip { display: flex; align-items: center; gap: 12px; padding: 11px 20px; }
+.round-pill { display: flex; align-items: center; gap: 9px; }
+.round-symbol { color: var(--red); font-size: 22px; }
+.round-caption { display: block; color: var(--muted); font-size: 10px; letter-spacing: .13em; }
+.round-value { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.target-pill { display: flex; gap: 9px; align-items: center; margin-left: 8px; border-left: 1px solid var(--line); padding-left: 20px; }
+.target-pill .caption { font-size: 12px; font-weight: 700; }
+.target-value { color: var(--red); font-size: 29px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.target-unit { color: var(--muted); font-size: 12px; }
+.hidden-clock { margin-left: auto; font-size: 12px; color: var(--green); background: #eaf2e7; padding: 7px 11px; border-radius: 8px; white-space: nowrap; font-weight: 700; }
+.stage { position: relative; overflow: hidden; isolation: isolate; min-height: 230px; background: linear-gradient(180deg, #e5f3ec 0%, #f0f6df 61%, #d6e5c5 61%, #c4d9b1 100%); border-block: 1px solid #d0dfbd; }
+.sky-glow { position: absolute; width: 160px; height: 160px; border-radius: 50%; right: 12%; top: 21%; background: #f9dc8e; box-shadow: 0 0 0 18px #f9e6ab36; opacity: .72; }
+.cloud { position: absolute; left: 10%; top: 29%; width: 120px; height: 24px; background: #fffdf5; border-radius: 60px; opacity: .78; }
+.cloud::before, .cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; width: 48px; height: 42px; top: -23px; left: 18px; }
+.cloud::after { width: 59px; height: 55px; top: -31px; left: 45px; }
+.cloud.two { top: 18%; left: 67%; transform: scale(.62); opacity: .58; }
+.hill { position: absolute; bottom: 82px; left: -10%; width: 75%; height: 155px; border-radius: 50% 50% 0 0; background: #bdd6af; }
+.hill.h2 { left: 44%; bottom: 75px; width: 74%; height: 190px; background: #b0cca4; }
+.meadow { position: absolute; inset: auto 0 0; height: 105px; background: linear-gradient(#b0ce9c, #c1d8a8); }
+.path { position: absolute; left: -5%; bottom: 21px; width: 110%; height: 43px; border-radius: 50%; background: #f6edc379; transform: rotate(-1deg); }
+.tuft { position: absolute; bottom: 12px; width: 14px; height: 14px; border-left: 3px solid #90b07d; transform: rotate(-20deg); opacity: .7; }
+.tuft::before, .tuft::after { content: ""; position: absolute; height: 12px; border-left: 3px solid #90b07d; transform: rotate(20deg); left: 3px; }
+.tuft::after { left: 7px; height: 9px; transform: rotate(42deg); }
+.t1 { left: 8%; } .t2 { left: 28%; bottom: 72px; } .t3 { right: 15%; bottom: 66px; } .t4 { right: 4%; }
+.flower { position: absolute; width: 8px; height: 8px; background: #f8d899; border-radius: 50%; box-shadow: -5px 0 #fff7e4, 5px 0 #fff7e4, 0 5px #fff7e4, 0 -5px #fff7e4; bottom: 17px; left: 38%; }
+.flower.f2 { bottom: 78px; left: 80%; transform: scale(.8); }
+.bunting { position: absolute; z-index: 2; top: -5px; left: -2%; width: 104%; height: 53px; border-bottom: 1px solid #a49166; border-radius: 0 0 50% 50%; pointer-events: none; }
+.bunting i { position: absolute; top: 40px; width: 20px; height: 26px; background: #d97660; clip-path: polygon(0 0, 100% 0, 50% 100%); transform: rotate(7deg); }
+.bunting i:nth-child(1) { left: 9%; top: 20px; transform: rotate(15deg); }
+.bunting i:nth-child(2) { left: 21%; top: 35px; background: #e8b756; }
+.bunting i:nth-child(3) { left: 33%; top: 43px; background: #7b9e83; }
+.bunting i:nth-child(4) { left: 45%; top: 49px; background: #d97660; }
+.bunting i:nth-child(5) { left: 57%; top: 49px; background: #e8b756; }
+.bunting i:nth-child(6) { left: 69%; top: 43px; background: #7b9e83; transform: rotate(-7deg); }
+.bunting i:nth-child(7) { left: 81%; top: 31px; transform: rotate(-14deg); }
+.bunting i:nth-child(8) { left: 93%; top: 17px; background: #e8b756; transform: rotate(-18deg); }
+.lantern { position: absolute; z-index: 3; top: 0; left: 27px; width: 42px; height: 70px; border-top: 22px solid transparent; pointer-events: none; }
+.lantern::before { content: ""; position: absolute; width: 1px; height: 24px; background: #b79354; left: 21px; top: -24px; }
+.lantern span { width: 42px; height: 47px; display: grid; place-items: center; border-radius: 45%; background: #d84e42; border: 2px solid #a94134; color: #ffe8a7; font-family: "Noto Serif CJK TC", serif; font-size: 22px; box-shadow: inset 7px 0 #f7805a66, inset -7px 0 #a93d3540; }
+.lantern span::after { content: ""; position: absolute; width: 8px; height: 21px; background: repeating-linear-gradient(90deg, #d08c49 0 1px, #efc467 1px 3px); bottom: -24px; left: 17px; border-radius: 0 0 3px 3px; }
+.lantern.right { left: auto; right: 28px; top: 12px; transform: scale(.83); }
+.line { position: absolute; z-index: 6; left: 50%; top: 95px; bottom: 0; border-left: 3px dashed #cd6b5b; opacity: .7; pointer-events: none; }
+.line-label { position: absolute; z-index: 7; left: 50%; top: 74px; transform: translateX(-50%); background: #fffcf0; color: #9e4639; border: 1px solid #e6b7a0; border-radius: 20px; padding: 5px 12px; font-size: 11px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 0 #d7bea057; }
+.stage-welcome { position: absolute; top: 47%; left: 24%; transform: translate(-50%, -50%); text-align: center; z-index: 4; color: #567057; pointer-events: none; width: 240px; max-width: 48%; }
+.welcome-label { display: inline-block; padding: 5px 12px; border-radius: 30px; background: #fffaf0c9; border: 1px solid #d5ddc0; font-size: 11px; letter-spacing: .12em; }
+.stage-welcome strong { display: block; margin: 9px 0 3px; font-size: clamp(17px, 1.9vw, 25px); font-weight: 900; letter-spacing: .08em; }
+.stage-welcome p { margin: 0; font-size: 11px; color: #547050; }
+.stage-after { display: none; position: absolute; top: 47%; left: 24%; transform: translate(-50%, -50%); text-align: center; color: #526f50; z-index: 4; width: 44%; pointer-events: none; }
+.stage-after strong { display: block; font-size: 24px; letter-spacing: .1em; margin: 8px 0; }
+.stage-after small { font-size: 12px; }
+.app.is-playing .stage-welcome, .app.has-result .stage-welcome { visibility: hidden; }
+.app.has-result .stage-after { display: block; }
+.sheep, .animal { position: absolute; left: 0; bottom: 22px; width: 108px; height: 90px; transform: translateX(-150px); will-change: transform; pointer-events: none; z-index: 5; }
+.sheep::after, .animal::after { content: ""; position: absolute; left: 12px; bottom: -4px; width: 78px; height: 8px; border-radius: 50%; background: #0002; z-index: -1; }
+.animal svg { display: block; width: 108px; height: 90px; overflow: visible; }
+.animal .near-legs { transform-origin: 54px 64px; animation: trot .14s ease-in-out infinite alternate; }
+.animal .far-legs { transform-origin: 54px 64px; animation: trot .14s ease-in-out infinite alternate-reverse; }
+.animal.sheep .leg { transform-origin: center top; animation: trot .14s ease-in-out infinite alternate; }
+.animal.sheep .l2 { animation-direction: alternate-reverse; }
+@keyframes trot { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+.sheep .body { position: absolute; left: 10px; top: 24px; width: 75px; height: 54px; background: #fffdf5; border: 2px solid #806653; border-radius: 45%; box-shadow: inset -5px -6px #eee7d8; }
+.sheep .wool { position: absolute; border-radius: 50%; background: #fffdf5; border: 2px solid #806653; width: 32px; height: 32px; }
+.sheep .w1 { left: 9px; top: 15px; } .sheep .w2 { left: 29px; top: 8px; }
+.sheep .w3 { left: 53px; top: 12px; } .sheep .w4 { left: 3px; top: 37px; }
+.sheep .face { position: absolute; left: 68px; top: 35px; width: 37px; height: 37px; border-radius: 45%; background: #d9bca0; border: 2px solid #806653; z-index: 2; }
+.sheep .face::after { content: ""; position: absolute; left: -6px; top: 27px; width: 21px; height: 8px; background: #cf4940; border-radius: 3px; transform: rotate(-20deg); box-shadow: -5px 5px 0 -1px #cf4940; }
+.sheep .face::before { content: ""; position: absolute; left: 23px; top: 23px; width: 7px; height: 3px; border-bottom: 1.5px solid #806653; border-radius: 50%; }
+.sheep .eye { position: absolute; left: 90px; top: 45px; width: 5px; height: 6px; border-radius: 50%; background: #493c31; z-index: 4; }
+.sheep .ear { position: absolute; left: 87px; top: 26px; width: 20px; height: 12px; border-radius: 75%; background: #d9bca0; border: 2px solid #806653; transform: rotate(-25deg); }
+.sheep .leg { position: absolute; bottom: 0; width: 10px; height: 20px; border-radius: 2px 2px 5px 5px; background: #806653; }
+.sheep .l1 { left: 24px; } .sheep .l2 { left: 62px; }
+.sheep.pink .body, .sheep.pink .wool { background: #ffe2da; }
+.sheep.gold .body, .sheep.gold .wool { background: #ffecb7; }
+.welcome-friend { position: absolute; left: 72%; bottom: 34px; z-index: 4; width: 108px; height: 90px; transform: translateX(-50%) scale(1.25); pointer-events: none; }
+.welcome-friend .sheep { transform: none; }
+.app.is-playing .welcome-friend { visibility: hidden; }
+.statusline { display: flex; align-items: center; gap: 8px; padding: 6px 18px; border-bottom: 1px solid #ede4d3; min-width: 0; }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: #8ba87e; flex: none; }
+.status { font-size: 11px; font-weight: 700; min-width: 0; color: #6b7a5a; }
+.keyhint { margin-left: auto; color: var(--muted); font-size: 10px; white-space: nowrap; }
+kbd { border: 1px solid #d9cbb5; background: #faf4e9; border-radius: 5px; padding: 1px 5px; font: inherit; }
+.players { padding: 14px 18px; min-width: 0; display: grid; align-items: center; grid-template-columns: minmax(130px, .8fr) minmax(150px, 1fr) minmax(190px, 1.25fr); gap: 16px; }
+.player-name label { display: block; color: var(--muted); font-size: 11px; font-weight: 700; margin-bottom: 5px; }
+.player-name input { width: 100%; max-width: 185px; border: 1px solid #d9c5aa; border-radius: 10px; background: #fff; padding: 9px 11px; color: var(--ink); font-size: 14px; font-weight: 700; }
+.player-name input:disabled { background: #f6f0e5; color: #756351; opacity: 1; }
+.big-tip { font-size: 13px; line-height: 1.7; margin: 0; font-weight: 800; }
+.small { font-size: 11px; color: var(--muted); line-height: 1.6; margin: 3px 0 0; }
+.countbtn { width: 100%; min-height: 64px; font-size: 20px; border-radius: 15px; box-shadow: 0 5px 0 var(--red-dark); user-select: none; -webkit-user-select: none; }
+.countbtn:disabled { opacity: 1; background: #eadbc6; color: #806c59; box-shadow: 0 4px 0 #d5bea0; }
+.countbtn:not(:disabled) { background: var(--red); }
+.scoreboard { padding: 18px; min-width: 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #d1b690 #faf2e4; background: #fffaf0; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 6px 0 #eadcc633; }
+.score-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed #dcc8a6; padding: 0 0 13px; gap: 6px; }
+.score-head h2 { margin: 0; color: var(--red-dark); font-size: 17px; letter-spacing: .03em; }
+.score-head span { font-size: 10px; color: #8b7458; border: 1px solid #e2d0af; border-radius: 30px; padding: 3px 6px; white-space: nowrap; }
+.animal-guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 14px 0 9px; }
+.guide-item { display: grid; justify-items: center; gap: 1px; padding: 5px 2px 6px; background: #f5efdf; border: 1px solid #e5dac3; border-radius: 12px; }
+.guide-item.counted { background: #eef3e4; border-color: #ceddbb; }
+.guide-picture { position: relative; display: block; width: 65px; height: 54px; }
+.guide-picture > .sheep, .guide-picture > .animal { top: 0; bottom: auto; transform: scale(.6); transform-origin: top left; will-change: auto; }
+.guide-picture .near-legs, .guide-picture .far-legs { animation: none; }
+.guide-item strong { font-size: 11px; line-height: 1.5; }
+.guide-item small { font-size: 10px; color: var(--muted); }
+.guide-item.counted small { color: var(--green); font-weight: 800; }
+.rule-summary { margin: 0; padding: 8px 5px; border-radius: 8px; text-align: center; background: #fff0d0; color: #8d4e2f; font-size: 12px; font-weight: 800; line-height: 1.5; }
+.empty-results { text-align: center; padding-top: 24px; }
+.packet-scene { height: 98px; position: relative; width: 145px; margin: 2px auto 18px; }
+.packet { position: absolute; left: 42px; top: 3px; width: 68px; height: 88px; border-radius: 8px; background: #d65343; border: 1px solid #b64637; transform: rotate(9deg); box-shadow: 5px 7px 0 #eacf9a59; }
+.packet::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 24px; border-radius: 6px 6px 50% 50%; background: #e67354; border-bottom: 1px solid #b8473c; }
+.packet b { position: absolute; top: 32px; left: 13px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #a84232; background: #f6d48b; border: 2px solid #ffe6b1; font-family: "Noto Serif CJK TC", serif; font-size: 23px; }
+.packet-scene .star { position: absolute; font-style: normal; color: #cf9d4b; font-size: 20px; left: 8px; top: 19px; }
+.packet-scene .s2 { left: auto; right: 4px; top: 60px; color: #ce6a59; font-size: 14px; }
+.empty-results h3 { margin: 0 0 5px; color: #87583b; font-size: 18px; letter-spacing: .07em; }
+.empty-results > p { font-size: 12px; color: var(--muted); margin: 5px 0 23px; }
+.howto { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; text-align: left; }
+.howto li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 9px; align-items: start; }
+.step { display: grid; place-items: center; font-size: 11px; font-weight: 900; width: 24px; height: 24px; background: #f5e4c3; color: #9c6943; border-radius: 8px; }
+.howto strong { font-size: 12px; line-height: 1.7; }
+.howto small { display: block; color: var(--muted); font-size: 11px; line-height: 1.6; margin-top: 1px; }
+.app.has-result .empty-results, .app.has-history .empty-results { display: none; }
+.results { display: none; padding: 16px 0 0; }
+.results.show { display: block; }
+.results h2 { font-size: 13px; line-height: 1.6; margin: 0 0 9px; font-weight: 800; color: var(--red-dark); }
+.round-outcome { font-size: 20px; font-weight: 900; letter-spacing: .03em; color: #846046; margin: 0 0 10px; }
+.round-outcome.passed { color: var(--green); }
+.results .distractor-note { padding: 8px 10px; font-size: 11px; background: #f3eddf; border-radius: 9px; color: #76624f; }
+.session-summary { background: #fff0cb; border: 1px solid #ebd4a4; border-radius: 12px; padding: 10px 12px; margin-top: 12px; font-size: 12px; line-height: 1.8; font-weight: 700; }
+.session-summary strong { display: block; color: var(--red-dark); font-size: 14px; }
+.history-result { display: block; width: max-content; max-width: 100%; margin: 3px auto 0; padding: 1px 5px; border-radius: 5px; background: #f1e8da; color: #846046; font-size: 10px; font-weight: 700; line-height: 1.5; }
+.history-result.passed { background: #e4eddb; color: #41634b; }
+.reveal { background: #fff0cb; border: 1px solid #ebd4a4; border-radius: 13px; font-size: 17px; line-height: 1.8; font-weight: 900; padding: 11px 12px; color: #8d4e2f; }
+.resultrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-content: space-between; padding: 10px 0; border-bottom: 1px dashed #e3cfab; font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
+.resultrow span { width: 100%; }
+.resultrow.winner { margin-top: 8px; padding: 10px 12px; background: #eaf0df; color: #45634a; border: 1px solid #cbd8b8; border-radius: 12px; }
+.results p { font-size: 12px; line-height: 1.7; margin: 10px 0; color: #896742; }
+.history { display: none; margin-top: 15px; padding-top: 14px; border-top: 1px dashed #dcc8a6; }
+.history.show { display: block; }
+.history h2 { margin: 0 0 11px; font-size: 13px; color: #875b38; }
+.tablewrap { overflow-x: auto; border: 1px solid #e8d7ba; border-radius: 10px; }
+.history table { width: 100%; min-width: 230px; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+.history th, .history td { padding: 8px 4px; text-align: center; }
+.history thead { background: #f6e8d0; color: #785f40; }
+.history tbody tr { border-top: 1px solid #ede1cf; }
+.history tbody tr:nth-child(even) { background: #fcf5e8; }
+.history tfoot { border-top: 1px solid #dfc9a6; background: #f4e1bc; font-weight: 900; color: #88552d; }
+.history-note { font-size: 10px; line-height: 1.7; margin: 8px 0 0; color: var(--muted); }
+.score-foot { text-align: center; font-size: 10px; color: #a38c6a; margin: 22px 0 0; letter-spacing: .12em; }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 10px; line-height: 1.6; color: #927c62; letter-spacing: .09em; padding: 0 3px; }
+.footer strong { color: #af6a48; font-weight: 700; }
+.confetti { position: fixed; top: -20px; z-index: 20; width: 8px; height: 11px; border-radius: 2px; pointer-events: none; animation: fall 2.5s linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(850deg); opacity: 0; } }
+@media (min-width: 1000px) and (min-height: 650px) {
+  html, body { height: 100%; overflow: hidden; }
+  .app { height: 100vh; height: 100dvh; min-height: 0; grid-template-rows: 73px auto minmax(0, 1fr) 17px; }
+  /* Results are in their own column: adding a round cannot resize the stage. */
+  .panel, .play-zone { height: 100%; }
+}
+@media (min-width: 1500px) and (min-height: 850px) {
+  .app { padding: 22px 30px 14px; gap: 18px; grid-template-rows: 82px auto minmax(0, 1fr) 20px; }
+  h1 { font-size: 44px; }
+  .panel { grid-template-columns: minmax(0, 1fr) 342px; gap: 22px; }
+  .scoreboard { padding: 22px; }
+  .settings { padding: 14px 20px; gap: 22px; }
+  .settings-title strong { font-size: 16px; }
+  .play-zone { grid-template-rows: 72px minmax(230px, 1fr) 38px 120px; }
+  .players { padding: 17px 24px; }
+  .countbtn { min-height: 72px; font-size: 23px; }
+}
+@media (min-width: 1000px) and (max-height: 739px) {
+  .app { padding: 10px 16px 7px; gap: 10px; grid-template-rows: 63px auto minmax(0, 1fr) 16px; }
+  h1 { font-size: 32px; }
+  .brand-mark { width: 52px; height: 52px; }
+  .settings { padding: 8px 13px; }
+  .play-zone { grid-template-rows: 56px minmax(190px, 1fr) 30px 88px; }
+  .stage { min-height: 190px; }
+  .players { padding: 9px 14px; }
+  .big-tip { font-size: 12px; }
+  .countbtn { min-height: 57px; }
+  .stage-welcome { top: 46%; }
+  .stage-welcome strong { font-size: 19px; }
+  .sky-glow { width: 100px; height: 100px; }
+}
+@media (max-width: 1140px) {
+  .settings { gap: 10px; }
+  .settings-title { display: none; }
+  .panel { grid-template-columns: minmax(0, 1fr) 275px; gap: 12px; }
+  .scoreboard { padding: 15px; }
+  .players { grid-template-columns: 140px minmax(0, 1fr); gap: 10px; }
+  .player-copy { display: none; }
+}
+@media (max-width: 999px), (max-height: 649px) {
+  .app { min-height: 100dvh; height: auto; padding: 14px 16px; gap: 12px; grid-template-rows: auto; }
+  .header { min-height: 70px; }
+  .panel { grid-template-columns: 1fr; }
+  .play-zone { grid-template-rows: 62px 310px 34px 104px; }
+  .stage { height: 310px; min-height: 0; }
+  .scoreboard { max-height: none; }
+  .empty-results { padding: 14px 0 4px; }
+  .packet-scene, .empty-results h3, .empty-results > p { display: none; }
+  .howto { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .score-foot { margin-top: 12px; }
+  .players { grid-template-columns: 160px minmax(0, 1fr) minmax(180px, 1fr); }
+  .player-copy { display: block; }
+  .settings { flex-wrap: wrap; }
+  .sound-toggle { margin-left: auto; }
+}
+@media (max-width: 680px) {
+  .app { padding: 10px; gap: 10px; }
+  .header { min-height: 64px; }
+  .brand { gap: 10px; }
+  .brand-mark { width: 46px; height: 48px; border-radius: 14px; }
+  .brand-mark svg { width: 42px; height: 42px; }
+  .eyebrow { font-size: 9px; letter-spacing: .14em; }
+  h1 { font-size: 29px; }
+  .header-copy { font-size: 10px; letter-spacing: 0; }
+  .greeting-text { display: none; }
+  .greeting .fu { margin-right: 5px; width: 30px; height: 33px; font-size: 21px; }
+  .settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "rounds target" "start reset" "sound sound"; gap: 10px; padding: 11px; border-radius: 15px; }
+  .settings label[for="rounds"] { grid-area: rounds; }
+  .settings label[for="target"] { grid-area: target; }
+  .field { font-size: 10px; }
+  .field input, .field select { width: 100%; padding: 7px 9px; min-height: 38px; font-size: 16px; }
+  #start { min-width: 0; width: 100%; margin-left: 0; grid-area: start; }
+  #reset { grid-area: reset; }
+  .settings .btn { min-height: 42px; font-size: 12px; padding: 10px 6px; }
+  .sound-toggle { grid-area: sound; margin: -1px 0 0; padding: 0; min-height: 22px; font-size: 11px; justify-self: end; }
+  .play-zone { border-radius: 18px; grid-template-rows: 55px 230px 35px 91px; }
+  .stage { height: 230px; }
+  .scorestrip { padding: 9px 11px; gap: 8px; }
+  .round-symbol { display: none; }
+  .round-caption { font-size: 8px; letter-spacing: .03em; }
+  .round-value { font-size: 12px; }
+  .target-pill { padding-left: 10px; gap: 5px; margin-left: 2px; }
+  .target-pill .caption { font-size: 10px; }
+  .target-value { font-size: 24px; }
+  .hidden-clock { font-size: 10px; padding: 7px; }
+  .line { top: 73px; }
+  .line-label { top: 55px; font-size: 10px; padding: 4px 8px; }
+  .lantern { left: 13px; transform: scale(.8); transform-origin: top; }
+  .lantern.right { right: 11px; }
+  .bunting { height: 36px; transform: scaleY(.75); transform-origin: top; }
+  .sky-glow { width: 65px; height: 65px; right: 16%; top: 30%; }
+  .cloud { transform: scale(.6); left: 1%; top: 39%; }
+  .cloud.two { left: 62%; top: 26%; transform: scale(.42); }
+  .hill { height: 85px; bottom: 84px; }
+  .hill.h2 { height: 100px; bottom: 76px; }
+  .stage-welcome, .stage-after { left: 25%; top: 47%; }
+  .welcome-label { font-size: 8px; padding: 3px 6px; letter-spacing: 0; }
+  .stage-welcome strong { font-size: 15px; margin-top: 5px; letter-spacing: 0; }
+  .stage-welcome p { font-size: 9px; }
+  .stage-after strong { font-size: 17px; }
+  .stage-after small { font-size: 9px; }
+  .welcome-friend { transform: translateX(-50%) scale(.94); left: 77%; bottom: 25px; }
+  .statusline { padding: 5px 10px; gap: 6px; }
+  .status { font-size: 10px; line-height: 1.35; }
+  .keyhint { display: none; }
+  .players { padding: 11px; grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr); gap: 12px; }
+  .player-copy { display: none; }
+  .player-name input { font-size: 16px; padding: 8px; }
+  .player-name label { font-size: 10px; margin-bottom: 4px; }
+  .countbtn { min-height: 59px; font-size: 18px; padding: 12px 8px; }
+  .scoreboard { border-radius: 18px; padding: 14px; }
+  .score-head h2 { font-size: 15px; }
+  .howto { grid-template-columns: 1fr; gap: 12px; }
+  .howto li { grid-template-columns: 24px minmax(0, 1fr); }
+  .howto small { display: inline; margin-left: 5px; }
+  .history table { font-size: 12px; }
+  .footer { font-size: 9px; letter-spacing: .02em; flex-wrap: wrap; justify-content: center; gap: 2px 10px; }
+  .footer span:last-child { display: none; }
+}
+@media (max-width: 360px) {
+  .scorestrip { padding-inline: 8px; gap: 4px; }
+  .target-pill { margin-left: 0; gap: 3px; padding-left: 8px; }
+  .target-value { font-size: 21px; }
+  .hidden-clock { padding: 6px; font-size: 9px; }
+  .round-value { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } .confetti { display: none; } .animal .near-legs, .animal .far-legs, .animal.sheep .leg { animation: none; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 60 60" fill="none"><path d="M18 38 16 48M37 39 39 48" stroke="#785b43" stroke-width="4" stroke-linecap="round"/><path d="M11 31c-6-5-3-14 4-14 0-9 12-11 17-5 6-5 16 0 15 7 8 5 4 15-2 16-2 8-12 12-18 7-9 3-16-3-16-11Z" fill="#fffbed" stroke="#947556" stroke-width="2"/><path d="m42 25 7-7c7 1 5 7-1 9" fill="#d6b38a" stroke="#947556" stroke-width="2"/><ellipse cx="43" cy="32" rx="11" ry="12" fill="#d6b38a" stroke="#947556" stroke-width="2"/><circle cx="47" cy="29" r="2" fill="#513d30"/><path d="m36 40 12 3-4 6-11-5" fill="#d35040"/><path d="m47 36 3-1" stroke="#947556" stroke-linecap="round"/></svg>
+      </div>
+      <div><p class="eyebrow">新春同樂會 · 數羊迎好運</p><h1>羊羊得意</h1><p class="header-copy">狼與馬來湊熱鬧，數對羊才有好運！</p></div>
+    </div>
+    <div class="greeting"><div class="greeting-text"><strong>新年，喜羊羊！</strong><small>好運剛剛好，歡笑不能少</small></div><span class="fu" aria-hidden="true">福</span></div>
+  </header>
+
+  <section class="settings" aria-label="遊戲設定">
+    <div class="settings-title"><strong>準備開玩</strong><small>今天，挑戰幾隻羊？</small></div>
+    <label class="field" for="rounds">挑戰回合<select id="rounds"><option value="3" selected>3 回合</option><option value="5">5 回合</option><option value="10">10 回合</option></select></label>
+    <label class="field" for="target">指定目標羊數<input id="target" type="number" inputmode="numeric" min="5" max="100" step="1" value="15" aria-describedby="targetHelp"></label>
+    <button class="btn" id="start" type="button">▶ 開始第 1 回合</button>
+    <button class="btn secondary" id="reset" type="button">↻ 重新設定</button>
+    <label class="sound-toggle"><input type="checkbox" id="sound" checked> <span id="soundText">🔊 音效開啟</span></label>
+  </section>
+
+  <div class="panel">
+    <section class="play-zone" aria-label="數羊挑戰">
+      <section class="scorestrip" aria-label="回合資訊">
+        <div class="round-pill"><span class="round-symbol" aria-hidden="true">✿</span><div><span class="round-caption">好運進行中</span><span class="round-value">第 <span id="roundNumber">1</span> / <span id="roundTotal">3</span> 回合</span></div></div>
+        <div class="target-pill"><span class="caption">目標</span><strong class="target-value" id="goal">15</strong><span class="target-unit">隻羊</span></div>
+        <div class="hidden-clock" id="timer" aria-live="off">🐑 等待出發</div>
+      </section>
+
+      <div class="stage" id="stage" aria-label="羊、大野狼和馬由左向右奔跑。只有羊的身體中心越過紅色虛線才計入一隻；大野狼和馬不計入。">
+        <div class="sky-glow" aria-hidden="true"></div><div class="cloud" aria-hidden="true"></div><div class="cloud two" aria-hidden="true"></div>
+        <div class="hill" aria-hidden="true"></div><div class="hill h2" aria-hidden="true"></div><div class="meadow" aria-hidden="true"></div><div class="path" aria-hidden="true"></div>
+        <div class="bunting" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="lantern" aria-hidden="true"><span>春</span></div><div class="lantern right" aria-hidden="true"><span>福</span></div>
+        <div class="tuft t1" aria-hidden="true"></div><div class="tuft t2" aria-hidden="true"></div><div class="tuft t3" aria-hidden="true"></div><div class="tuft t4" aria-hidden="true"></div>
+        <div class="flower" aria-hidden="true"></div><div class="flower f2" aria-hidden="true"></div>
+        <div class="line" aria-hidden="true"></div><div class="line-label">只有羊越線才算 1 隻</div>
+        <div class="stage-welcome"><span class="welcome-label">狼與馬也來湊熱鬧</span><strong>認準羊，別數錯！</strong><p>只數羊，接近目標就停</p></div>
+        <div class="stage-after"><span class="welcome-label">好運揭曉</span><strong>這回合，羊得如何？</strong><small>看看你的成績，再接再厲！</small></div>
+        <div class="welcome-friend" aria-hidden="true"><div class="sheep"><div class="leg l1"></div><div class="leg l2"></div><div class="body"></div><div class="wool w1"></div><div class="wool w2"></div><div class="wool w3"></div><div class="wool w4"></div><div class="face"></div><div class="ear"></div><div class="eye"></div></div></div>
+      </div>
+
+      <div class="statusline"><span class="status-dot" aria-hidden="true"></span><div class="status" id="status" aria-live="polite">只數羊，跳過大野狼和馬。準備開始！</div><span class="keyhint"><kbd>Space</kbd> 停止羊群</span></div>
+
+      <section class="players" aria-label="玩家操作區">
+        <div class="player-name"><label for="name">這回合的幸運主角</label><input id="name" maxlength="16" value="幸運玩家" autocomplete="off"></div>
+        <div class="player-copy"><p class="big-tip">只數羊，狼和馬不算<br>接近目標，按一下！</p><p class="small">數得越準，越接近獲勝</p></div>
+        <button class="btn countbtn" id="countbtn" disabled type="button">🛑 停止羊群！</button>
+      </section>
+    </section>
+
+    <aside class="scoreboard" aria-label="回合結果與累計成績" tabindex="0">
+      <div class="score-head"><h2>好運成績單</h2><span>回合結束揭曉</span></div>
+      <div class="animal-guide" aria-label="動物辨識：羊要數，大野狼和馬不計數">
+        <div class="guide-item counted"><span class="guide-picture" id="guideSheep" aria-hidden="true"></span><strong>羊</strong><small>✓ 只有羊要數</small></div>
+        <div class="guide-item"><span class="guide-picture" id="guideWolf" aria-hidden="true"></span><strong>大野狼</strong><small>不計數</small></div>
+        <div class="guide-item"><span class="guide-picture" id="guideHorse" aria-hidden="true"></span><strong>馬</strong><small>不計數</small></div>
+      </div>
+      <p class="rule-summary" id="ruleSummary">3 回合中，最接近目標的人獲勝</p>
+      <div class="empty-results">
+        <div class="packet-scene" aria-hidden="true"><i class="star">✦</i><div class="packet"><b>吉</b></div><i class="star s2">✦</i></div>
+        <h3>今年的好手氣，就看你！</h3><p>羊要數，狼和馬請放過。</p>
+        <ol class="howto">
+          <li><span class="step">01</span><div><strong>設定指定羊數</strong><small id="targetHelp">目標可設為 5～100 隻羊，每回合由一位玩家挑戰。</small></div></li>
+          <li><span class="step">02</span><div><strong>高速混跑，認準羊再數</strong><small>羊的身體中心越過紅線才算一隻；狼和馬不算，粉色、金色羊也要數。</small></div></li>
+          <li><span class="step">03</span><div><strong>數到指定羊數，立刻停止</strong><small>結束才揭曉實際羊數；所有回合結束後，誤差最小的人獲勝。</small></div></li>
+        </ol>
+      </div>
+      <section class="results" id="results" aria-live="polite"></section>
+      <section class="history" id="history"><h2>🏆 累計成績</h2><div class="tablewrap"><table><thead><tr><th scope="col">回合・玩家</th><th scope="col">目標羊數</th><th scope="col">實際羊數</th><th scope="col">相差／結果</th></tr></thead><tbody id="historyBody"></tbody><tfoot id="historyFoot"></tfoot></table></div><p class="history-note">羊數與誤差都不含狼和馬。多人輪流挑戰時，累計誤差最小者獲勝。</p></section>
+      <p class="score-foot">✦ 把歡笑留下，把好運帶回家 ✦</p>
+    </aside>
+  </div>
+  <footer class="footer"><strong>好運數不完 · 喜氣一整年</strong><span>羊羊得意 · 新春數羊派對</span><span>只數羊 · 跳過狼和馬 · 最接近目標者獲勝</span></footer>
+</main>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const app = document.querySelector('.app');
+const pools = { sheep: [], wolf: [], horse: [] };   // 重複使用 DOM，減少建立／回收
+const stage = $('stage');
+let stageW = stage.clientWidth;
+new ResizeObserver(() => { stageW = stage.clientWidth; }).observe(stage);   // 不再每幀讀取版面尺寸
+const start = $('start');
+const reset = $('reset');
+const ANIMAL_DURATION = 520;
+let running = false;
+let animals = [];
+let animalBag = [];
+let raf = 0;
+let currentRound = 1;
+let totalRounds = 3;
+let target = 15;
+let records = [];
+let tournamentStarted = false;
+let sessionFinished = false;
+let nextSpawnAt = 0;
+let passed = 0;
+let spawned = 0;
+let crossedTotals = { sheep: 0, wolf: 0, horse: 0 };
+let audioCtx = null;
+let lastSheepSound = 0;
+let autoStopAt = 0;
+let nextHoofAt = 0;
+let lastWhooshAt = 0;
+let hoofStep = 0;
+let pausedAt = null;
+
+const sheepMarkup = '<div class="leg l1"></div><div class="leg l2"></div><div class="body"></div><div class="wool w1"></div><div class="wool w2"></div><div class="wool w3"></div><div class="wool w4"></div><div class="face"></div><div class="ear"></div><div class="eye"></div>';
+
+// All three animals use a 108 × 90 box, with the counting anchor at x + 54.
+const wolfMarkup = `<svg viewBox="0 0 108 90" aria-hidden="true" focusable="false">
+  <g stroke="#485463" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M32 48 12 36 3 42 10 58 28 66 39 58" fill="#8d9ba5"/>
+    <path d="m12 36 4 15-6 7-7-16Z" fill="#e2e7e6" stroke="none"/>
+    <g class="far-legs" fill="#5f6d7a"><path d="m43 61-8 17-10 2 1 6h15l14-22Z"/><path d="m69 61 7 18 9 2v5H73L59 64Z"/></g>
+    <path d="M23 49c2-13 17-19 34-15l14 8 5 19-18 12-25-5c-8-3-13-10-10-19Z" fill="#95a4af"/>
+    <path d="m50 58 21-10 4 13-17 11-15-4Z" fill="#dde3e3" stroke="none"/>
+    <g class="near-legs" fill="#81919e"><path d="m36 60-1 19-9 3 1 5h17l4-24Z"/><path d="m64 60 6 20 10 2v5H65L54 64Z"/></g>
+    <path d="m68 37-2-23 15 10 6-12 8 23 11 9-3 10-16 9-18-8-6-10Z" fill="#a1afb7"/>
+    <path d="m70 20 2 14 7-8Z" fill="#e4bbb0" stroke="none"/>
+    <path d="m87 20-2 11 7 2Z" fill="#e4bbb0" stroke="none"/>
+    <path d="m84 40 17 1 4 6-4 8-14 6-14-7Z" fill="#e9ece6" stroke="none"/>
+    <path d="m100 42 6 2-2 6-5-2Z" fill="#3f4c58"/>
+    <path d="m87 53 9 1 5-3" fill="none"/>
+    <path d="m71 38 9-3" fill="none"/>
+    <ellipse cx="82" cy="41" rx="2.6" ry="3.2" fill="#34434e" stroke="none"/>
+    <path d="m63 48 7 6-6 3 5 5-10-3" fill="#cbd4d8" stroke="none"/>
+  </g>
+</svg>`;
+
+const horseMarkup = `<svg viewBox="0 0 108 90" aria-hidden="true" focusable="false">
+  <g stroke="#79533e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M25 47C7 39 15 64 4 67c12 6 21-4 23-15" fill="#6e4938"/>
+    <g class="far-legs" fill="#a97750"><path d="m39 61-7 18-6 2v5h13l12-21Z"/><path d="m68 58 6 20 8 3v5H70L58 64Z"/></g>
+    <ellipse cx="49" cy="54" rx="29" ry="18" fill="#c99561"/>
+    <path d="m61 55 4-25 12-17 12 8-6 39-13 11-12-9" fill="#c99561"/>
+    <path d="m65 50 3-19 9-17 8 3-8 13-1 17-5-3-2 10Z" fill="#6e4938"/>
+    <g class="near-legs" fill="#c99561"><path d="m34 62 2 17-6 5 2 4h13l2-24Z"/><path d="m66 62-1 19 8 2v5H59l-4-22Z"/></g>
+    <path d="m31 84 1 4h13v-5M59 83v5h14v-5" fill="#654b3c"/>
+    <path d="m78 20 1-15 7 11 6-10 3 18" fill="#c99561"/>
+    <path d="M81 16c8-4 15 0 16 9l7 17c3 8-2 14-9 12l-12-8-8-17Z" fill="#d8a770"/>
+    <path d="m87 19 5 2 4 19-6 2-5-19Z" fill="#fff0ce" stroke="none"/>
+    <path d="m88 42 14-4 3 9-2 6-7 2-11-8Z" fill="#e7bf92"/>
+    <ellipse cx="94" cy="30" rx="2.6" ry="3.2" fill="#493a2e" stroke="none"/>
+    <circle cx="99" cy="44" r="1.7" fill="#79533e" stroke="none"/>
+    <path d="m96 50 6-1" fill="none"/>
+    <path d="m74 41 8 7-3 5-9-7Z" fill="#cc5041" stroke="none"/>
+  </g>
+</svg>`;
+
+const animalMarkup = { sheep: sheepMarkup, wolf: wolfMarkup, horse: horseMarkup };
+
+function audioReady() {
+  if (!$('sound').checked) return null;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  } catch { return null; }
+}
+
+function tone(freq, duration = .1, type = 'sine', volume = .1, shift = 0, delay = 0) {
+  const ac = audioReady();
+  if (!ac) return;
+  const t = ac.currentTime + delay;
+  const oscillator = ac.createOscillator();
+  const gain = ac.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(Math.max(30, freq), t);
+  if (shift) oscillator.frequency.exponentialRampToValueAtTime(Math.max(30, freq + shift), t + duration);
+  gain.gain.setValueAtTime(.0001, t);
+  gain.gain.exponentialRampToValueAtTime(Math.max(.001, volume), t + .012);
+  gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
+  oscillator.connect(gain);
+  gain.connect(ac.destination);
+  oscillator.start(t);
+  oscillator.stop(t + duration + .015);
+}
+
+function playSound(name) {
+  if (name === 'sheep') {
+    tone(420, .09, 'sawtooth', .015, -105);
+    tone(300, .12, 'triangle', .022, -75, .04);
+  } else if (name === 'stop') {
+    tone(870, .14, 'square', .05, -400);
+    tone(550, .18, 'triangle', .07, -110, .12);
+  } else if (name === 'start') {
+    [523, 659, 880].forEach((f, i) => tone(f, .13, 'triangle', .08, 30, i * .13));
+  } else if (name === 'win') {
+    [523, 659, 784, 1046].forEach((f, i) => tone(f, .24, 'triangle', .07, 50, i * .11));
+  }
+}
+
+function hoofbeat() {
+  if (!$('sound').checked) return;
+  const heavy = hoofStep++ % 4 === 0;
+  tone(heavy ? 115 : 155, .065, 'triangle', heavy ? .082 : .055, -65);
+  tone(heavy ? 82 : 106, .045, 'sine', .046, -35, .015);
+}
+
+function whoosh() {
+  if ($('sound').checked) tone(690, .095, 'triangle', .018, -510);
+}
+
+function runningSounds(now) {
+  if (!$('sound').checked) { nextHoofAt = now; return; }
+  if (now >= nextHoofAt) {
+    hoofbeat();
+    nextHoofAt = now + 145 + Math.random() * 60;
+  }
+}
+
+function releaseAnimal(animal) { animal.el.remove(); pools[animal.type].push(animal.el); }
+
+function clearAnimals() {
+  cancelAnimationFrame(raf);
+  animals.forEach(releaseAnimal);
+  animals = [];
+}
+
+function syncAppState() {   // 用 class 取代 :has()，生成羊時不再觸發大範圍樣式重算
+  app.classList.toggle('is-playing', !$('countbtn').disabled);
+  app.classList.toggle('has-result', $('results').classList.contains('show'));
+  app.classList.toggle('has-history', $('history').classList.contains('show'));
+}
+
+function nextAnimalType() {
+  if (!animalBag.length) {
+    // Shuffle each batch so both kinds of distractors appear regularly.
+    animalBag = ['sheep', 'sheep', 'sheep', 'sheep', 'sheep', 'sheep', 'wolf', 'wolf', 'horse', 'horse'];
+    for (let i = animalBag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [animalBag[i], animalBag[j]] = [animalBag[j], animalBag[i]];
+    }
+  }
+  return animalBag.pop();
+}
+
+function spawn(now) {
+  const type = nextAnimalType();
+  let el = pools[type].pop();
+  if (!el) {
+    el = document.createElement('div');
+    el.innerHTML = animalMarkup[type];
+    el.setAttribute('aria-hidden', 'true');
+  }
+  const hue = Math.random();
+  el.className = 'animal ' + type + (type === 'sheep' ? (hue < .13 ? ' gold' : hue < .27 ? ' pink' : '') : '');
+  el.style.bottom = [12, 48, 85, 25, 64][spawned % 5] + 'px';   // 高度只在出場時設定一次
+  stage.append(el);
+  animals.push({ el, type, born: now, duration: ANIMAL_DURATION, crossed: false });
+  spawned++;
+  if (type === 'sheep' && now - lastSheepSound >= 420) {
+    playSound('sheep');
+    lastSheepSound = now;
+  }
+}
+
+function spawnDelay() {
+  const r = Math.random();
+  return r < .28 ? 45 + Math.random() * 40 : r < .78 ? 85 + Math.random() * 50 : 135 + Math.random() * 75;
+}
+
+function updatePositions(now) {
+  const width = stageW;
+  for (let i = animals.length - 1; i >= 0; i--) {
+    const animal = animals[i];
+    const progress = Math.max(0, (now - animal.born) / animal.duration);
+    const x = -130 + (width + 260) * progress;
+    animal.el.style.transform = `translate3d(${x}px, 0, 0)`;
+    if (!animal.crossed && x + 54 >= width / 2) {
+      animal.crossed = true;
+      crossedTotals[animal.type]++;
+      if (animal.type === 'sheep') passed++;
+      if (now - lastWhooshAt > 210) { whoosh(); lastWhooshAt = now; }
+    }
+    if (progress > 1) {
+      releaseAnimal(animal);
+      animals.splice(i, 1);
+    }
+  }
+}
+
+function tick(now) {
+  if (!running || pausedAt !== null) return;
+  let loops = 0;
+  while (nextSpawnAt <= now && loops++ < 20) {
+    spawn(nextSpawnAt);
+    nextSpawnAt += spawnDelay();
+  }
+  updatePositions(now);
+  runningSounds(now);
+  if (now >= autoStopAt) { stopGame(true); return; }
+  raf = requestAnimationFrame(tick);
+}
+
+function updateRound() {
+  $('roundNumber').textContent = Math.min(currentRound, totalRounds);
+  $('roundTotal').textContent = totalRounds;
+  $('goal').textContent = target;
+  $('ruleSummary').textContent = `${totalRounds} 回合中，最接近目標的人獲勝`;
+}
+
+function startGame() {
+  if (running || sessionFinished || currentRound > totalRounds) return;
+  if (!tournamentStarted) {
+    const n = Number($('target').value);
+    const rounds = Number($('rounds').value);
+    if (!Number.isInteger(n) || n < 5 || n > 100) {
+      $('status').textContent = '⚠️ 請輸入 5～100 之間的整數羊數。';
+      $('target').focus();
+      return;
+    }
+    if (![3, 5, 10].includes(rounds)) return;
+    totalRounds = rounds;
+    target = n;
+    records = [];
+    renderHistory();
+    tournamentStarted = true;
+    for (const id of ['rounds', 'target']) $(id).disabled = true;
+  }
+  clearAnimals();
+  document.querySelectorAll('.confetti').forEach(el => el.remove());
+  passed = 0;
+  spawned = 0;
+  crossedTotals = { sheep: 0, wolf: 0, horse: 0 };
+  animalBag = [];
+  lastSheepSound = -Infinity;
+  nextHoofAt = 0;
+  lastWhooshAt = -Infinity;
+  hoofStep = 0;
+  pausedAt = null;
+  $('countbtn').disabled = false;
+  $('name').disabled = true;
+  $('results').classList.remove('show');
+  $('results').replaceChildren();
+  updateRound();
+  running = true;
+  start.disabled = true;
+  $('timer').textContent = '🔒 實際羊數保密';
+  $('status').textContent = '羊群衝刺中！只數羊，狼和馬不算！';
+  playSound('start');
+  const now = performance.now();
+  nextSpawnAt = now + 260;
+  // Leave enough time for high targets after adding non-counting animals.
+  autoStopAt = now + Math.max(20000, target * 1500 + 15000);
+  raf = requestAnimationFrame(tick);
+  $('countbtn').focus({ preventScroll: true });
+  syncAppState();
+}
+
+function stopGame(auto = false) {
+  if (!running) return;
+  // Count crossings at the actual stop instant, before removing the sprites.
+  const now = pausedAt === null ? performance.now() : pausedAt;
+  updatePositions(now);
+  running = false;
+  pausedAt = null;
+  clearAnimals();
+  $('countbtn').disabled = true;
+  nextHoofAt = Infinity;
+  const actual = passed;
+  const error = Math.abs(actual - target);
+  const who = $('name').value.trim() || '幸運玩家';
+  records.push({ round: currentRound, target, actual, error, who, wolves: crossedTotals.wolf, horses: crossedTotals.horse });
+  const lead = Math.min(...records.map(item => item.error));
+  const isLeader = error === lead;
+  const tied = records.filter(item => item.error === lead).length > 1;
+  $('timer').textContent = `🐑 實際 ${actual} 隻`;
+  $('status').textContent = `第 ${currentRound} 回合結束！答案揭曉。`;
+  playSound('stop');
+
+  const results = $('results');
+  results.replaceChildren();
+  const title = document.createElement('h2');
+  title.textContent = `🧧 第 ${currentRound} 回合・開獎時刻`;
+  const outcome = document.createElement('div');
+  outcome.className = 'round-outcome' + (isLeader ? ' passed' : '');
+  outcome.textContent = isLeader ? (tied ? '👑 並列最接近！' : '👑 目前最接近！') : '💪 暫時落後';
+  const reveal = document.createElement('div');
+  reveal.className = 'reveal';
+  reveal.textContent = `🎯 目標：${target} 隻羊｜🐑 實際：${actual} 隻羊`;
+  const row = document.createElement('div');
+  row.className = 'resultrow' + (isLeader ? ' winner' : '');
+  const player = document.createElement('strong');
+  player.textContent = '🐑 ' + who;
+  const difference = document.createElement('span');
+  difference.textContent = `相差 ${error} 隻（${actual > target ? '超過目標' : actual < target ? '少於目標' : '完全命中'}）`;
+  row.append(player, difference);
+  const feedback = document.createElement('p');
+  feedback.style.fontWeight = '900';
+  feedback.textContent = error === 0 ? '🏆 完美命中！羊羊得意！' : isLeader ? '👑 你目前最接近，等其他玩家挑戰！' : `目前最接近的人只差 ${lead} 隻，別讓狼和馬打亂節奏！`;
+  const distractions = document.createElement('p');
+  distractions.className = 'distractor-note';
+  distractions.textContent = `另有大野狼 ${crossedTotals.wolf} 隻、馬 ${crossedTotals.horse} 匹通過紅線，均不計入羊數。`;
+  results.append(title, outcome, reveal, row, feedback, distractions);
+  if (auto) {
+    const note = document.createElement('p');
+    note.textContent = '已達本回合時間上限，自動停止。';
+    results.append(note);
+  }
+  renderHistory();
+  results.classList.add('show');
+  if (error === 0) { confetti(); playSound('win'); }
+
+  if (currentRound >= totalRounds) {
+    sessionFinished = true;
+    const winners = [...new Set(records.filter(item => item.error === lead).map(item => item.who))];
+    const done = document.createElement('div');
+    done.className = 'session-summary';
+    const heading = document.createElement('strong');
+    heading.textContent = `🏆 獲勝者：${winners.join('、')}${winners.length > 1 ? '（並列）' : ''}`;
+    const details = document.createElement('div');
+    details.textContent = `${totalRounds} 回合結束，最接近目標，只差 ${lead} 隻。各回合：` + records.map(item => `${item.who} 差 ${item.error}`).join('｜');
+    done.append(heading, details);
+    results.append(done);
+    start.disabled = true;
+    start.textContent = '✦ 挑戰完成';
+    $('status').textContent = `挑戰完成！獲勝者：${winners.join('、')}。可重新設定再玩。`;
+  } else {
+    currentRound++;
+    $('name').disabled = false;   // 換下一位玩家
+    start.disabled = false;
+    start.textContent = `▶ 開始第 ${currentRound} 回合`;
+  }
+  syncAppState();
+}
+
+function renderHistory() {
+  const body = $('historyBody');
+  const foot = $('historyFoot');
+  body.replaceChildren();
+  foot.replaceChildren();
+  const lead = Math.min(...records.map(item => item.error));
+  for (const item of records) {
+    const row = document.createElement('tr');
+    for (const value of [`${item.round}・${item.who}`, item.target, item.actual]) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    }
+    const errorCell = document.createElement('td');
+    errorCell.textContent = item.error;
+    const badge = document.createElement('small');
+    badge.className = 'history-result passed';
+    badge.textContent = '👑 最接近';
+    if (item.error === lead) errorCell.append(badge);
+    row.append(errorCell);
+    body.append(row);
+  }
+  if (records.length) {
+    const row = document.createElement('tr');
+    const values = ['累計', records.reduce((sum, item) => sum + item.target, 0), records.reduce((sum, item) => sum + item.actual, 0), records.reduce((sum, item) => sum + item.error, 0)];
+    for (const value of values) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    }
+    foot.append(row);
+  }
+  $('history').classList.toggle('show', records.length > 0);
+  syncAppState();
+}
+
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#d65447', '#efbd61', '#84a788', '#f5d9a3', '#d88768'];
+  for (let i = 0; i < 45; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[i % colors.length];
+    piece.style.animationDelay = Math.random() * .55 + 's';
+    piece.setAttribute('aria-hidden', 'true');
+    document.body.append(piece);
+    piece.addEventListener('animationend', () => piece.remove(), { once: true });
+  }
+}
+
+function resetGame() {
+  running = false;
+  pausedAt = null;
+  nextHoofAt = Infinity;
+  clearAnimals();
+  document.querySelectorAll('.confetti').forEach(el => el.remove());
+  animalBag = [];
+  records = [];
+  passed = 0;
+  spawned = 0;
+  crossedTotals = { sheep: 0, wolf: 0, horse: 0 };
+  currentRound = 1;
+  totalRounds = Number($('rounds').value);
+  target = Number($('target').value) || 15;
+  tournamentStarted = false;
+  sessionFinished = false;
+  for (const id of ['rounds', 'target', 'name']) $(id).disabled = false;
+  $('countbtn').disabled = true;
+  start.disabled = false;
+  start.textContent = '▶ 開始第 1 回合';
+  $('timer').textContent = '🐑 等待出發';
+  $('status').textContent = '只數羊，跳過大野狼和馬。準備開始！';
+  $('results').classList.remove('show');
+  $('results').replaceChildren();
+  renderHistory();
+  updateRound();
+  syncAppState();
+}
+
+$('rounds').addEventListener('change', () => {
+  if (!tournamentStarted) { totalRounds = Number($('rounds').value); updateRound(); }
+});
+$('target').addEventListener('input', () => {
+  if (!tournamentStarted) { target = Number($('target').value) || 15; updateRound(); }
+});
+start.addEventListener('click', startGame);
+reset.addEventListener('click', resetGame);
+$('countbtn').addEventListener('pointerdown', () => stopGame());   // 按下即停，降低觸控延遲
+$('countbtn').addEventListener('click', () => stopGame());          // 鍵盤操作
+$('sound').addEventListener('change', () => {
+  const enabled = $('sound').checked;
+  syncSoundUI();
+  if (enabled) { audioReady(); if (running && pausedAt === null) { nextHoofAt = 0; hoofbeat(); } }
+});
+document.addEventListener('keydown', event => {
+  if (event.code !== 'Space' || !running || event.repeat) return;
+  const focused = document.activeElement;
+  if (focused && (['INPUT', 'SELECT', 'TEXTAREA'].includes(focused.tagName) || focused.isContentEditable)) return;
+  if (focused && focused.tagName === 'BUTTON' && focused !== $('countbtn')) return;
+  event.preventDefault();
+  stopGame();
+});
+document.addEventListener('visibilitychange', () => {
+  if (!running) return;
+  if (document.hidden && pausedAt === null) {
+    pausedAt = performance.now();
+    updatePositions(pausedAt);
+    cancelAnimationFrame(raf);
+    $('status').textContent = '暫時離開畫面，已暫停數羊。';
+  } else if (!document.hidden && pausedAt !== null) {
+    const now = performance.now();
+    const pauseDuration = now - pausedAt;
+    animals.forEach(animal => { animal.born += pauseDuration; });
+    nextSpawnAt += pauseDuration;
+    autoStopAt += pauseDuration;
+    nextHoofAt = now;
+    lastSheepSound = now;
+    lastWhooshAt = now;
+    pausedAt = null;
+    $('status').textContent = '繼續挑戰！只數羊，狼和馬不算！';
+    raf = requestAnimationFrame(tick);
+  }
+});
+
+for (const [id, type] of [['guideSheep', 'sheep'], ['guideWolf', 'wolf'], ['guideHorse', 'horse']]) {
+  const sample = document.createElement('div');
+  sample.className = type === 'sheep' ? 'sheep' : 'animal ' + type;
+  sample.innerHTML = animalMarkup[type];
+  $(id).append(sample);
+}
+function syncSoundUI() {
+  $('soundText').textContent = $('sound').checked ? '🔊 音效開啟' : '🔇 音效關閉';
+  store.set('yy-sound', $('sound').checked ? '1' : '0');
+}
+$('name').addEventListener('change', () => store.set('yy-name', $('name').value.trim()));
+$('name').value = store.get('yy-name', '') || $('name').value;
+$('sound').checked = store.get('yy-sound', '1') === '1';
+syncSoundUI();
+updateRound();
+syncAppState();
+</script>
+</body>
+</html>
